@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+
+% Encoding & Fonts (pdflatex-compatible)
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[ngerman]{babel}
+
+% Layout & Styling
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+% Tables, Graphics & Math
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+
+% Links
+\usepackage[hidelinks]{hyperref}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Technischer Bericht -- Drohnenprojekt}
+\rhead{\small \today}
+\cfoot{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Document Metadata
+\title{\textbf{Technischer Bericht: Drohnenprojekt}\\[0.4em]
+\large Systembeschreibung, Architektur und Testkonzept}
+\author{Autor / Teamname \\ \small Institut / Organisation}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+Kurze Zusammenfassung des Drohnenprojekts, der Zielsetzung, der gewählten Systemarchitektur sowie der zentralen Ergebnisse aus Simulation und Flugtests.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Einleitung und Zielsetzung}
+Beschreiben Sie hier den Hintergrund des Projekts, den Anwendungsfall der Drohne sowie die übergeordneten Projektziele.
+
+\subsection{Anforderungen}
+\begin{itemize}
+    \item \textbf{Funktionale Anforderungen:} Autonome Wegpunktnavigation, Telemetrieübertragung, Nutzlastintegration.
+    \item \textbf{Nicht-funktionale Anforderungen:} Maximales Abfluggewicht (MTOW) $< 2{,}5\,\text{kg}$, Mindestflugzeit $\ge 25\,\text{min}$, ausfallsichere Return-to-Home-Funktion.
+\end{itemize}
+
+\section{Systemarchitektur}
+Überblick über das Zusammenspiel von Mechanik, Avionik, Sensorik, Kommunikation und Bodenstation (GCS).
+
+\begin{figure}[htbp]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{abbildungen/systemarchitektur.pdf}
+    \fbox{\parbox[c][4cm][c]{0.8\textwidth}{\centering Platzhalter für Systemarchitektur-Diagramm}}
+    \caption{Übersicht der Hardware- und Softwarearchitektur.}
+    \label{fig:architektur}
+\end{figure}
+
+\subsection{Technische Spezifikationen}
+\begin{table}[htbp]
+    \centering
+    \caption{Wesentliche Systemparameter der Drohne.}
+    \label{tab:spezifikationen}
+    \begin{tabularx}{\textwidth}{l X l}
+        \toprule
+        \textbf{Subsystem} & \textbf{Beschreibung / Komponente} & \textbf{Kenndaten} \\
+        \midrule
+        Rahmen & Quadrocopter (Carbon) & Radstand 450\,mm \\
+        Flugsteuerung & Pixhawk-Serie (PX4 / ArduPilot) & IMU, Barometer, GNSS \\
+        Antrieb & Brushless-Motoren + ESC & 4S / 6S LiPo \\
+        Energieversorgung & LiPo-Akku & 5000\,mAh \\
+        Kommunikation & Telemetrie-Link + RC & 2,4\,GHz / 868\,MHz \\
+        Onboard-Computer & Companion Computer (z.\,B. Jetson / RPi) & ROS~2, MAVLink \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Software- und Regelungskonzept}
+Erläutern Sie hier die Softwaremodule, Schnittstellen (z.\,B. MAVLink, ROS~2), Zustandsautomaten sowie die Regelungs- und Navigationsalgorithmen.
+
+\section{Sicherheitskonzept}
+\begin{itemize}
+    \item \textbf{Geofencing:} Begrenzung des zulässigen Flugraums in Höhe und Radius.
+    \item \textbf{Failsafe-Verhalten:} Automatisches \textit{Return-to-Launch} (RTL) oder kontrollierte Landung bei Verbindungsabbruch oder kritischer Akkuspannung.
+    \item \textbf{Pre-Flight-Check:} Standardisierte Prüfung von Sensorik, Propellern, Akkuspannung und Luftraumfreigabe vor jedem Start.
+\end{itemize}
+
+\section{Testverfahren und Ergebnisse}
+Beschreiben Sie den schrittweisen Verifikationsprozess:
+\begin{enumerate}
+    \item \textbf{Software-in-the-Loop (SITL):} Validierung der Missionslogik in der Simulation.
+    \item \textbf{Hardware-in-the-Loop (HITL) / Prüfstand:} Schub-, Vibrations- und Schnittstellentests am Boden.
+    \item \textbf{Flugtests:} Schwebeflug, Wegpunktmission und Failsafe-Auslösung im Testfeld.
+\end{enumerate}
+
+\section{Fazit und Ausblick}
+Zusammenfassung des aktuellen Projektstands, erkannter Herausforderungen sowie geplanter Erweiterungen für zukünftige Ausbaustufen.
+
+\end{document}
