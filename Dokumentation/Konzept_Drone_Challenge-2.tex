@@ -1,0 +1,412 @@
+\documentclass[11pt,a4paper]{article}
+
+\newif\ifentwurf
+\entwurftrue
+%\entwurffalse
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+% Deutsche Trennung; Ausweichvariante fuer kleine LaTeX-Installationen
+\IfFileExists{ngerman.ldf}{\usepackage[ngerman]{babel}}{\usepackage[german,provide=*]{babel}}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,fit}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{frage}{RGB}{0,90,170}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\titlespacing*{\section}{0pt}{8pt}{2pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+% Zwischenueberschrift am Absatzanfang (spart Platz)
+\newcommand{\thema}[1]{\textbf{#1.}\enspace}
+% Offene Frage, nur im Entwurf sichtbar
+\newcommand{\offen}[1]{\ifentwurf{\color{frage}\small[\textbf{Offen:} #1]}\fi}
+% Platzhalter eines Fachteams: Liste von Fragen, nur im Entwurf sichtbar
+\newcommand{\platzhalter}[2]{\ifentwurf{\color{frage}\small\textbf{#1}
+  \begin{itemize}#2\end{itemize}}\fi}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Team XY}\\[2pt]
+  Technische Beschreibung zur Drone Challenge Brunswick 2027\\[4pt]
+  Harun Cebeci \textsuperscript{1},
+  Mikail Şentürk\textsuperscript{2}\\[2pt]
+  {\small \textsuperscript{1}Ruhr-Universität Bochum \quad
+          \textsuperscript{2}RWTH Aachen}
+\end{center}
+
+% ------------------------------------------------------------
+\section{Kurzbeschreibung}
+% Vorgabe: max. 150 Woerter. Zum Schluss final formulieren.
+
+\offen{Was ist unser Alleinstellungsmerkmal in einem Satz?}
+
+% ------------------------------------------------------------
+\section{Fluggerät und Mechanik}
+% Verantwortlich: Maschinenbau. Richtwert: ca. 1/2 Seite
+\platzhalter{Maschinenbau}{
+  \item Rahmen: Wie ist er aufgebaut (Idee bisher: Carbonrohre und gedruckte
+        Mittelteile) Was daran ist Eigenleistung?
+  \item Wie hoch ist das Abfluggewicht, und wie verteilt es sich auf Rahmen,
+        Antrieb, Akku und Nutzlast?
+  \item Wo sitzen Kamera, Höhenmesser, Antennen und Bordrechner, und wie werden
+        Kamera und Autopilot von Vibrationen entkoppelt?
+  \item Wie wird die Elektronik gegen Regen und den Wasservorhang geschützt?
+  \item Propellerschutz und Landegestell: Was passiert bei Netz- oder
+        Gebäudekontakt? Welche Teile können wir vor Ort tauschen?
+}
+
+% ------------------------------------------------------------
+\section{Elektronik, Antrieb und Funk}
+% Verantwortlich: Elektrotechnik. Richtwert: ca. 2/3 Seite
+\platzhalter{Elektrotechnik}{
+  \item Motoren, Regler, Propeller: Welche Kombination, und wie groß ist das
+        Verhältnis von Schub zu Gewicht?
+  \item Akku: Welcher Typ und welche Kapazität? Reicht die Flugzeit für die
+        längere Aufgabe (ca. 15 min) plus Reserve?
+  \item Spannungsversorgung für Bordrechner, Kamera und Autopilot: Wie wird
+        verhindert, dass der Bordrechner bei Lastspitzen abstürzt?
+  \item Autopilot und Sensoren: Welche Flugsteuerung, welcher GNSS-Empfänger, wie
+        wird die Ausrichtung im Stahlkäfig bestimmt (Magnetometer oder zwei
+        Antennen)?
+  \item Funk: Fernsteuerung (2,4 GHz, max. 100 mW), Datenverbindung und
+        RTK-Korrekturen. Welche Frequenzen, und wie vermeiden wir Störungen?
+  \item Sicherheit: Was passiert bei Funkabriss, leerem Akku oder Ausfall des
+        Bordrechners? Wie wirkt der Notaus?
+}
+
+% ------------------------------------------------------------
+\section{Automatisierte Mission und Bildauswertung}
+% Verantwortlich: Informatik. Richtwert: ca. 1 1/4 Seiten
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, node distance=5mm,
+  b/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,inner sep=3pt},
+  g/.style={draw,dashed,rounded corners=3pt,inner sep=5pt}]
+  \node[b] (kam) {Kamera\\mit Gimbal};
+  \node[b,right=of kam] (det) {Objekt-\\erkennung};
+  \node[b,right=of det] (geo) {Verortung};
+  \node[b,right=of geo] (fus) {Fundliste und\\Missionslogik};
+  \node[b,right=12mm of fus] (bod) {Prüfung und\\Anzeige};
+  \node[b,right=of bod] (lag) {DLR-\\Lagebild};
+  \node[b,below=6mm of fus] (ap) {Autopilot};
+  \node[b,below=6mm of geo] (rtk) {RTK, Höhe,\\Lagewinkel};
+  \draw[->] (kam)--(det); \draw[->] (det)--(geo); \draw[->] (geo)--(fus);
+  \draw[->] (fus)--(bod); \draw[->] (bod)--(lag);
+  \draw[->] (fus)--(ap); \draw[->] (rtk)--(geo); \draw[->] (rtk)--(ap);
+  \node[g,fit=(kam)(det)(geo)(fus)(ap)(rtk),label={[font=\footnotesize]above:An Bord}] {};
+  \node[g,fit=(bod),label={[font=\footnotesize]above:Bodenstation}] {};
+\end{tikzpicture}
+\caption{Datenfluss vom Kamerabild bis zum Lagebild.}
+\end{figure}
+
+\thema{Missionsablauf}
+In den ersten 90 Sekunden der Action-Phase überfliegt die Drohne das gesamte
+Gebiet in rund 8\,m Höhe auf vier parallelen Bahnen. Das sind etwa 160\,m Strecke,
+bei 3\,m/s mit Wenden gut 70 Sekunden. Sichere Funde meldet sie sofort, unsichere merkt
+sie sich als Kandidaten. In der zweiten Hälfte fliegt sie die Kandidaten auf
+kurzer Route an und prüft sie aus etwa 5\,m Höhe. In der übrigen Zeit
+sucht sie verdeckte Bereiche mit schräger Kamera ab. Gibt es keine Kandidaten,
+startet automatisch ein zweiter, tieferer Suchflug. 
+\offen{Sollen Bahnen überhaupt manuell überflogen werden? Wie sehr soll der RL Ansatz einfließen?}
+
+\thema{Navigation}
+Der Bordrechner plant die Bahnen und übergibt sie als Wegpunkte an den
+Autopiloten, der die Drohne stabilisiert und steuert. Eine Zustandsmaschine
+wechselt selbstständig zwischen Überblick, Prüfung, Detailsuche und Rückkehr. Der
+Sicherheitspilot überwacht den Flug und kann jederzeit übernehmen.
+\offen{ArduPilot oder PX4?}
+
+\thema{Kollisionsvermeidung}
+Grundlage ist eine Karte aus der Hindernisskizze des DLR, die wir beim Probeflug
+nachmessen. Gebäude und Netz erhalten Sperrzonen mit Sicherheitsabstand, durch
+die keine Route führen darf. Ein Abstandssensor an Bord stoppt die Drohne vor
+unerwarteten Hindernissen.
+\offen{Welcher Sensor, siehe Notiz~D. Sicherheitsabstand 2\,m realistisch?}
+
+\thema{Objekterkennung}
+Ein auf Luftbilder und eigene Aufnahmen trainiertes YOLO-Modell läuft an Bord auf
+einem Jetson Orin Nano. Kleine und verkleinerte Objekte sind der kritische Fall.
+Deshalb werten wir das Bild bei Bedarf in Kacheln aus und verringern bei
+unsicheren Funden die Flughöhe. Ein Fund wird erst gemeldet, wenn er in mehreren
+Bildern bestätigt ist. Für das nicht näher beschriebene Sonderobjekt
+ergänzt ein Modell mit offenem Vokabular die Suche.
+\offen{Kamera und Auflösung, siehe Notiz~A}
+
+\thema{Verortung}
+Die Position eines Fundes berechnen wir aus Bildposition, Kamerawinkel, Flughöhe
+und der zentimetergenauen RTK-Position der Drohne. Schräge Sicht liefert eine
+schnelle erste Position. Danach richtet sich die Drohne über dem Fund aus, misst
+senkrecht nach unten und aktualisiert den Eintrag unter derselben Kennung.
+\offen{Woher kommen die RTK-Korrekturen im Käfig? Oder nur RTK-Position falls es sonst zu kompliziert wird?}
+
+\thema{Personensuche}
+Die Drohne sucht zunächst alle Personen und Puppen und nimmt sie aus mehreren
+Blickwinkeln auf. Die Bodenstation vergleicht die Ausschnitte mit der
+Beschreibung. Ein lokal laufendes Bild-Sprach-Modell prüft Merkmale wie Kleidung
+und Gegenstände, ein Farbvergleich dient als zweite, unabhängige Prüfung. Gemeldet
+wird die Person mit der besten Übereinstimmung. Zu ihr berechnen wir für die
+DLR-Drohne eine Wegpunktfolge um Hindernisse und Regenzone herum.
+\offen{Modellwahl, siehe Notiz~C}
+
+% ------------------------------------------------------------
+\section{Bodenstation und Lagebild}
+% Verantwortlich: Informatik und Elektrotechnik
+Die Bodenstation besteht aus einem Laptop mit Grafikkarte, der Funkanbindung und
+der Fernsteuerung des Sicherheitspiloten. Sie zeigt Flugzustand, Karte und Funde
+und leitet Meldungen über MQTT an das Lagebild weiter. Jede Meldung enthält
+Kennung, Klasse, Position, Genauigkeit, Zeit und Bildausschnitt. Bei
+Verbindungsabbruch speichert die Drohne Funde und sendet sie später nach.
+\offen{Abmessungen der Bodenstation, laut FAQ anzugeben: \dots\,m $\times$ \dots\,m}
+
+% ------------------------------------------------------------
+\section{Automatisierungsgrad}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}
+    >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Funktion & Flugaufgabe 1 & Flugaufgabe 2 \\
+\midrule
+Flug und Pfadplanung & automatisch, Pilot überwacht & automatisch, Pilot überwacht \\
+Auswertung & automatisch an Bord & Suche an Bord, Abgleich am Boden \\
+Meldung ins Lagebild & automatisch & automatisch \\
+Einweisung DLR-Drohne & entfällt & automatisch berechnete Wegpunkte \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------
+\section{Umsetzung und Risiken}
+% Verantwortlich: alle
+\platzhalter{Alle, wenige Sätze:}{
+  \item Meilensteine von Februar bis April: Was läuft bis wann?
+  \item Die drei größten Risiken und je ein Plan B?
+}
+
+% ============================================================
+%  INTERNE NOTIZEN (nicht Teil der Abgabe)
+% ============================================================
+\ifentwurf
+\clearpage
+\color{frage}
+\section*{Interne Notizen (nicht Teil der Abgabe)}
+
+\subsection*{A. Kamera: Reicht die Auflösung für verkleinerte Objekte?}
+Die Zahl der Pixel auf einem Objekt der Länge $L$ ist
+\[
+  n = \frac{L \cdot N_x}{2H\tan(\mathrm{HFOV}/2)},
+\]
+mit Flughöhe $H$ und Bildbreite $N_x$ in Pixeln. Für $\mathrm{HFOV}=81^\circ$
+(unsere Annahme für die SIYI A8 mini):
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Objekt & 10\,m & 8\,m & 5\,m \\
+\midrule
+Pistole 18\,cm, Full HD & 20\,px & 25\,px & 40\,px \\
+Pistole 18\,cm, 4K & 40\,px & 51\,px & 81\,px \\
+Halbe Größe (9\,cm), Full HD & 10\,px & 13\,px & 20\,px \\
+Halbe Größe (9\,cm), 4K & 20\,px & 25\,px & 40\,px \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Faustregel: Unter etwa 10 bis 15\,px wird die Erkennung unzuverlässig. Der
+Maßstab 1:2 ist nur ein Beispiel, den echten nennt das DLR erst zu Beginn von
+Teamphase~2.
+
+\begin{itemize}
+  \item \textbf{Vor dem Kauf klären:} Die A8 mini nimmt zwar 4K auf Speicherkarte
+        auf. Nutzer berichten aber, dass der Livestream über Ethernet nur 720p
+        liefert. Dann blieben von 9\,cm aus 8\,m nur etwa 8\,px. Welche
+        Auflösung kommt mit aktueller Firmware beim Jetson an? Laut Handbuch
+        v1.10 (Juni 2026) sind es höchstens 1080p, das müssen wir selbst nachmessen.
+  \item \textbf{Zoom:} Er ist nur digital und bei 4K-Aufnahme abgeschaltet. Echte
+        zusätzliche Details bringt er höchstens, solange der Sensor mehr Pixel
+        hat als der Stream.
+  \item \textbf{Alternative:} Kamera mit direktem Anschluss an den Jetson, die
+        volle Auflösung liefert. Dann brauchen wir einen eigenen Gimbal.
+  \item \textbf{Kein Kandidat gefunden:} Zweiter Suchflug in 5\,m Höhe auf sechs
+        Bahnen, rund 230\,m und knapp 2~Minuten bei 3\,m/s. Das passt nach der
+        Action-Phase in die 10~Minuten.
+\end{itemize}
+
+\subsubsection*{Verarbeitungszeit: Jetson oder Raspberry Pi?}
+Reine Rechenzeit des Modells pro Bild, in Klammern hochgerechnet (Zeit einer Kachel mal
+Kachelzahl, 640er-Kacheln mit 20\,\% Überlappung). Die letzte Spalte zeigt, wie groß ein
+9\,cm langes Objekt aus 8\,m Höhe dabei beim Modell ankommt.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Jetson Orin Nano Super} & Pi 5, nur CPU & Pi 5 + Hailo-8 & 9\,cm \\
+Eingabe & YOLO26n & YOLO26s & YOLO26n & YOLO26n & aus 8\,m \\
+\midrule
+Auf 640\,px verkleinert & 4,6\,ms & 7,2\,ms & 67\,ms & 10\,ms & 4\,px \\
+Full HD, 8 Kacheln & (37\,ms) & (57\,ms) & (540\,ms) & (83\,ms) & 13\,px \\
+4K, 32 Kacheln & (150\,ms) & (230\,ms) & (2,1\,s) & (330\,ms) & 25\,px \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\small Jetson: TensorRT FP16 [1]. Pi-CPU: NCNN [2], mit neuer Arm-Laufzeit 37\,ms statt
+67\,ms [3]. Hailo-8: Kehrwert des Durchsatzes von 96,7 Bildern/s [4]. Kachelzahlen: [5].
+Kamera, Dekodieren, Verkleinern und Nachbearbeitung fehlen überall. Die Tests stammen aus
+verschiedenen Quellen und sind nur grob vergleichbar.\par}
+
+\begin{itemize}
+  \item \textbf{Gegenprobe Full HD am Stück:} Auf dem Orin Nano wurden für YOLO11n
+        23,8 und für YOLO11s 15,5 Bilder/s gemessen, also 42 und 65\,ms [6]. Das passt
+        zur Hochrechnung. Für 4K haben wir keine Messung gefunden.
+  \item \textbf{Ganze Kette mit unserer Kamera:} A8 mini und Orin Nano brauchen vom
+        Bild bis zur Meldung im Mittel rund 90\,ms, in 95\,\% der Fälle höchstens etwa
+        130\,ms (640\,px, 15-W-Modus). Davon entfallen rund 60\,ms auf Aufnahme,
+        Übertragung und Dekodieren und nur 15\,ms auf das Modell [7].
+  \item \textbf{Ganze Kette auf dem Pi:} Mit Hailo-8 bleiben von 96,7 nur 15 bis 20 Bilder/s
+        übrig, weil der Pi selbst bremst [4].
+  \item \textbf{Was brauchen wir?} Aus 8\,m Höhe deckt das Bild in Flugrichtung etwa 7,7\,m
+        ab (Querformat quer zur Bahn). Bei 3\,m/s ist ein Objekt also 2,6\,s sichtbar. Für
+        fünf Bilder pro Objekt dürfen wir höchstens 0,5\,s pro Bild brauchen. Der Jetson
+        schafft das rechnerisch sogar in 4K, der Pi ohne Beschleuniger schon in Full HD
+        nicht mehr sicher.
+\end{itemize}
+
+\textbf{Probleme und Risiken}
+\begin{itemize}
+  \item \textbf{Verkleinern:} YOLO rechnet standardmäßig mit 640\,px. Kleine
+        Objekte verschwinden dann, egal wie gut die Kamera ist. Kacheln oder eine größere
+        Eingabe sind Pflicht.
+  \item \textbf{Die Kamera begrenzt, nicht der Jetson:} Laut Handbuch v1.10 streamt die A8 mini
+        höchstens 1080p [8]. Die 4K-Zeile gilt also nur mit einer anderen Kamera.
+  \item \textbf{Kacheln:} Objekte am Rand werden zerschnitten oder doppelt erkannt, mehr
+        Hintergrund kann mehr Fehlalarme bringen. Die kosten Punkte.
+  \item \textbf{INT8:} Spart auf dem Jetson nur 1 bis 4\,ms, senkt aber die Genauigkeit (YOLO26m:
+        mAP 0,62 auf 0,58) [1]. Vorschlag: FP16. Der Hailo-8 rechnet mit INT8, dort ist der
+        Verlust mit eigenen Bildern zu prüfen.
+  \item \textbf{Verzögerung:} 90\,ms sind bei 3\,m/s rund 0,3\,m Versatz, 130\,ms rund 0,4\,m.
+        Deshalb zählt der Aufnahmezeitpunkt, nicht der Zeitpunkt der Erkennung (siehe Notiz~B).
+  \item \textbf{Speicher (Jetson):} CPU und GPU teilen sich 8\,GB. YOLO11x passte in Full HD
+        nicht mehr hinein [6]. Das Modell mit offenem Vokabular läuft zusätzlich und
+        muss mitgetestet werden.
+  \item \textbf{Strom und Wärme:} Die Bestwerte gelten nur mit hoher Leistungsstufe (bis 25\,W)
+        und Kühlung. Ein regendichtes Gehäuse erschwert das. Dauertest über
+        15~Minuten im geschlossenen Gehäuse einplanen.
+  \item \textbf{Pi mit Hailo:} Modelle müssen eigens übersetzt werden, und der Pi bindet den
+        Chip nur über eine PCIe-Leitung an. Größere Modelle brechen dadurch stark ein
+        (YOLO11m: 24 Bilder/s) [9]. Ohne Beschleuniger teilen sich
+        Erkennung und Missionslogik dieselben vier Kerne.
+\end{itemize}
+
+\textbf{Vorschlag:} Beim Jetson bleiben, YOLO26s mit FP16 und Full HD in 8 Kacheln. Den Pi 5 mit
+Hailo-8 nur als günstigen Plan~B vorsehen. Vor der Festlegung die ganze Kette mit eigener Kamera
+und eigenem Modell messen.
+
+{\footnotesize\raggedright\textbf{Quellen} (abgerufen am 25.12.2026):
+[1]~\url{https://docs.ultralytics.com/guides/nvidia-jetson} (Ultralytics 8.4.33);
+[2]~\url{https://www.ultralytics.com/blog/raspberry-pi-object-detection};
+[3]~\url{https://learn.arm.com/learning-paths/embedded-and-microcontrollers/yolo26-arm-runtime/compare-performance/};
+[4]~\url{https://sixfab.com/blog/raspberry-pi-5-ai-hat-benchmark-deepx-vs-hailo/} (Anbieter eines
+Konkurrenzprodukts);
+[5]~\url{https://www.ultralytics.com/blog/small-object-detection-image-tiling};
+[6]~\url{https://arxiv.org/pdf/2512.04883}, Tab.~1 (Leistungsstufe nicht angegeben);
+[7]~\url{https://www.mdpi.com/2504-446X/10/3/226}, Tab.~7;
+[8]~\url{https://res.siyi.biz/oss/other/2026/06/15/A8_mini_User_Manual_v1_10_563cde30.pdf};
+[9]~\url{https://community.hailo.ai/t/the-performance-on-the-raspberry-pi-5-with-the-hailo-8-chip-seems-not-good-as-he-official-results/17473} (Forenbeitrag).\par}
+
+\subsection*{B. Kamerawinkel: Wie ungenau ist schräges Schauen?}
+Bei ebenem Boden liegt ein Objekt im horizontalen Abstand $r = H\tan\theta$ von der
+Drohne, wobei $\theta$ der Winkel zur Senkrechten ist. Der Fehler ist näherungsweise
+\[
+  \sigma \approx \sqrt{\left(\frac{H}{\cos^2\theta}\,\sigma_\theta\right)^2
+    + \left(\tan\theta\;\sigma_H\right)^2
+    + \left(H\tan\theta\;\sigma_\psi\right)^2 }.
+\]
+Beispiel mit $H=8$\,m, Winkelfehler $\sigma_\theta=1^\circ$, Höhenfehler
+$\sigma_H=0{,}3$\,m und Kompassfehler $\sigma_\psi=2^\circ$ (angenommene Werte,
+RTK-Fehler vernachlässigt):
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Winkel $\theta$ & $0^\circ$ & $30^\circ$ & $45^\circ$ & $60^\circ$ \\
+\midrule
+Fehler $\sigma$ & 0,14\,m & 0,30\,m & 0,50\,m & 0,90\,m \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Erlaubt ist 1\,m Abweichung (Kreis mit 2\,m Durchmesser). Bis etwa
+        $45^\circ$ taugt die schräge Messung für eine erste Meldung. Für die
+        Extrapunkte bei der Genauigkeit lohnt sich der Überflug.
+  \item Der Gimbal kann direkt nach unten schwenken, die Drohne muss sich dafür
+        nicht neigen. Sie muss nur über das Objekt fliegen.
+  \item Wichtig ist die Zeitzuordnung: Bei 3\,m/s verschiebt eine Verzögerung von
+        0,1\,s zwischen Bild und Position das Ergebnis um 0,3\,m.
+  \item Laut FAQ überschreibt eine neue Meldung mit derselben Kennung die alte.
+        \textbf{Ans DLR:} Zählt für die Wertung die erste oder die letzte Position?
+  \item \textbf{RTK:} Eine Station mit bekannter Position misst die Satellitenfehler
+        und schickt Korrekturen an die Drohne. Position nur melden, wenn der
+        Empfänger „RTK Fixed“ anzeigt. \textbf{Ans DLR:} Stellt der Käfig
+        Korrekturdaten bereit, und in welchem Koordinatensystem erwartet das Lagebild
+        die Positionen?
+\end{itemize}
+
+\subsection*{C. Personensuche: Muss es ein Bild-Sprach-Modell sein?}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X@{}}
+\toprule
+Ansatz & Stärke & Schwäche \\
+\midrule
+Farbvergleich der Kleidung & schnell, nachvollziehbar & anfällig bei Schatten und Nässe, kennt keine Gegenstände \\
+CLIP/SigLIP (Text-Bild-Ähnlichkeit) & schnell, kein Training nötig & verwechselt leicht, welche Farbe zu welchem Kleidungsstück gehört \\
+Bild-Sprach-Modell & versteht freie Beschreibungen und liefert eine Begründung & langsamer, kann sich irren \\
+Vergleich mit Referenzfoto (Re-ID) & gut, wenn wir ein Foto bekommen & bei reiner Textbeschreibung nutzlos \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Vorschlag:} Das Bild-Sprach-Modell beantwortet feste
+Einzelfragen („Welche Farbe hat die Jacke?“), der Farbvergleich prüft
+gegen. Alle gefundenen Personen werden verglichen und die beste gewählt, statt bei
+jeder einzeln ja oder nein zu sagen. Das Modell läuft lokal, damit wir vor Ort kein
+Internet brauchen.
+\begin{itemize}
+  \item Kommt die Beschreibung als Text oder als Bild? Im Regelwerk prüfen, auch die
+        10~Minuten Vorlauf.
+  \item Senkrecht von oben sieht man fast nur Kopf und Schultern. Für den Abgleich
+        also schräg aus etwa 5\,m aufnehmen.
+  \item Erkennt ein auf Menschen trainiertes Modell auch Puppen, etwa liegend? Früh mit
+        einer Schaufensterpuppe testen.
+\end{itemize}
+
+\subsection*{D. LiDAR: Brauchen wir einen?}
+\textbf{Vorschlag:} Für die Karte nein, für die Kollisionsvermeidung vielleicht.
+\begin{itemize}
+  \item \textbf{Karte:} Skizze des DLR in ein Programm übertragen und Gebäudehöhen
+        ergänzen. Beim Probeflug mit Kamerabildern und RTK nachmessen
+        (Photogrammetrie). Probeflugdaten dürfen laut FAQ genutzt werden.
+  \item \textbf{Kollisionsvermeidung:} Hier hat er echten Nutzen. Ein kleiner
+        360-Grad-LiDAR misst bei jedem Licht zuverlässig den Abstand zu Wänden. Das
+        dünne Netz und Regen sind für ihn aber schwierig. Alternative:
+        Tiefenkamera.
+  \item \textbf{Unabhängig davon nötig:} ein Laser-Höhenmesser nach unten, weil die
+        Höhe direkt in die Verortung eingeht. Über Dächern misst er die Dachhöhe,
+        das muss die Software abfangen.
+  \item Erlaubt ist nur Laserklasse~1, nicht 1M.
+\end{itemize}
+
+\fi
+\end{document}
